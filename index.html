@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HIACE WAGON Custom — YouTube & Instagram まとめ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Noto+Sans+JP:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:      #0c0b09;
+      --bg2:     #141210;
+      --bg3:     #1c1a16;
+      --card:    #1e1c18;
+      --border:  #2a2520;
+      --text:    #ece5d8;
+      --muted:   #8a7f72;
+      --accent:  #c49a52;
+      --accent2: #a07840;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: 'Noto Sans JP','Inter',sans-serif;
+      font-weight: 300; line-height: 1.6;
+      overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
+    /* HEADER */
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: 64px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2.5rem;
+      background: rgba(12,11,9,0.88); backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(196,154,82,0.12);
+    }
+    .logo { font-family:'Playfair Display',serif; font-size:1.05rem; letter-spacing:.12em; color:var(--text); text-decoration:none; }
+    .logo span { color:var(--accent); }
+    nav { display:flex; gap:1.6rem; align-items:center; }
+    nav a { color:var(--muted); text-decoration:none; font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; transition:color .2s; }
+    nav a:hover { color:var(--accent); }
+    /* HERO */
+    .hero {
+      position:relative; height:100vh; min-height:600px;
+      background:url('hero.jpg') 60% center/cover no-repeat;
+      display:flex; align-items:flex-end; padding:0 6% 8vh;
+    }
+    .hero::before {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(105deg,rgba(12,11,9,.72) 0%,rgba(12,11,9,.35) 45%,rgba(12,11,9,.08) 75%,transparent 100%);
+    }
+    .hero-content { position:relative; z-index:2; }
+    .hero-content h1 {
+      font-family:'Playfair Display',serif;
+      font-size:clamp(2.8rem,6vw,5.5rem); font-weight:400; line-height:1.08; letter-spacing:.01em; margin-bottom:1rem;
+    }
+    .hero-content p { font-size:.85rem; letter-spacing:.22em; color:#fff; text-transform:uppercase; }
+    /* CAT NAV */
+    .cat-nav {
+      position:sticky; top:64px; z-index:90;
+      background:var(--bg2); border-bottom:1px solid var(--border);
+      overflow-x:auto; scrollbar-width:none;
+    }
+    .cat-nav::-webkit-scrollbar { display:none; }
+    .cat-nav-inner { display:flex; min-width:max-content; padding:0 2rem; }
+    .cat-btn {
+      padding:.95rem 1.3rem; color:var(--muted); background:none; border:none;
+      border-bottom:2px solid transparent; cursor:pointer;
+      font-family:'Noto Sans JP',sans-serif; font-size:.78rem; letter-spacing:.06em;
+      white-space:nowrap; transition:color .2s,border-color .2s;
+    }
+    .cat-btn:hover { color:var(--text); }
+    .cat-btn.active { color:var(--accent); border-bottom-color:var(--accent); }
+    /* SECTION */
+    .section { padding:5rem 4% 3.5rem; border-bottom:1px solid var(--border); }
+    .section-header { margin-bottom:2.5rem; }
+    .section-en { font-size:.67rem; letter-spacing:.28em; text-transform:uppercase; color:var(--accent); margin-bottom:.4rem; }
+    .section-title { font-family:'Playfair Display',serif; font-size:clamp(1.7rem,3vw,2.6rem); font-weight:400; color:var(--text); line-height:1.2; }
+    .section-sub { font-size:.82rem; color:var(--muted); margin-top:.3rem; letter-spacing:.04em; }
+    /* TABS */
+    .src-tabs { display:flex; margin-bottom:2rem; border:1px solid var(--border); border-radius:6px; overflow:hidden; width:fit-content; }
+    .src-btn { padding:.55rem 1.3rem; background:none; border:none; color:var(--muted); cursor:pointer; font-size:.76rem; letter-spacing:.1em; display:flex; align-items:center; gap:.4rem; transition:all .2s; }
+    .src-btn+.src-btn { border-left:1px solid var(--border); }
+    .src-btn.active { background:var(--bg3); color:var(--text); }
+    .src-btn svg { width:13px; height:13px; }
+    .tab-content { display:none; }
+    .tab-content.active { display:block; }
+    /* VIDEO */
+    .video-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1.2rem; }
+    .video-card { background:var(--card); border:1px solid var(--border); border-radius:8px; overflow:hidden; cursor:pointer; transition:transform .22s,border-color .22s,box-shadow .22s; }
+    .video-card:hover { transform:translateY(-4px); border-color:var(--accent2); box-shadow:0 8px 32px rgba(0,0,0,.4); }
+    .video-thumb { position:relative; aspect-ratio:16/9; overflow:hidden; background:var(--bg3); }
+    .video-thumb img { width:100%; height:100%; object-fit:cover; transition:transform .35s; }
+    .video-card:hover .video-thumb img { transform:scale(1.05); }
+    .play-overlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.18); transition:background .2s; }
+    .video-card:hover .play-overlay { background:rgba(0,0,0,.3); }
+    .play-circle { width:50px; height:50px; border-radius:50%; background:rgba(196,154,82,.9); display:flex; align-items:center; justify-content:center; transition:transform .2s,background .2s; }
+    .video-card:hover .play-circle { transform:scale(1.12); background:var(--accent); }
+    .play-circle::after { content:''; border-style:solid; border-width:8px 0 8px 16px; border-color:transparent transparent transparent #fff; margin-left:3px; }
+    .yt-badge { position:absolute; bottom:8px; right:8px; background:rgba(0,0,0,.75); color:#fff; font-size:.62rem; padding:2px 6px; border-radius:3px; }
+    .video-info { padding:.85rem 1rem; }
+    .video-title { font-size:.83rem; line-height:1.45; color:var(--text); margin-bottom:.3rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .video-channel { font-size:.7rem; color:var(--muted); }
+    /* INSTAGRAM */
+    .ig-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:1rem; }
+    .ig-card { background:var(--card); border:1px solid var(--border); border-radius:8px; overflow:hidden; transition:transform .2s,border-color .2s; }
+    .ig-card:hover { transform:translateY(-3px); border-color:#c13584; }
+    .ig-top { display:flex; align-items:center; gap:.6rem; padding:.75rem .9rem; border-bottom:1px solid var(--border); }
+    .ig-icon { width:32px; height:32px; border-radius:50%; flex-shrink:0; background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); display:flex; align-items:center; justify-content:center; font-size:14px; }
+    .ig-top-text { flex:1; min-width:0; }
+    .ig-tag-name { font-size:.8rem; font-weight:500; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .ig-count { font-size:.68rem; color:var(--muted); }
+    .ig-thumb { aspect-ratio:1; background:var(--bg3); }
+    .ig-thumb-grid { display:grid; grid-template-columns:1fr 1fr; width:100%; height:100%; }
+    .ig-thumb-cell { background:var(--bg3); display:flex; align-items:center; justify-content:center; border:1px solid var(--border); font-size:1.6rem; }
+    .ig-body { padding:.8rem .9rem; }
+    .ig-desc { font-size:.78rem; line-height:1.55; color:var(--muted); margin-bottom:.5rem; }
+    .ig-tags { font-size:.7rem; color:#6b9cc4; }
+    .ig-link { display:block; text-align:center; padding:.6rem; font-size:.72rem; color:var(--accent); text-decoration:none; border-top:1px solid var(--border); letter-spacing:.06em; transition:background .2s; }
+    .ig-link:hover { background:rgba(196,154,82,.07); }
+    /* MODAL */
+    .modal { display:none; position:fixed; inset:0; z-index:200; background:rgba(0,0,0,.94); align-items:center; justify-content:center; padding:2rem; }
+    .modal.open { display:flex; }
+    .modal-wrap { position:relative; width:100%; max-width:960px; aspect-ratio:16/9; }
+    .modal-wrap iframe { width:100%; height:100%; border:none; border-radius:6px; }
+    .modal-close { position:absolute; top:-2.8rem; right:0; background:none; border:none; color:#fff; font-size:1.8rem; cursor:pointer; opacity:.65; line-height:1; transition:opacity .2s; }
+    .modal-close:hover { opacity:1; }
+    /* FOOTER */
+    footer { padding:3.5rem 4% 2.5rem; text-align:center; border-top:1px solid var(--border); }
+    footer .logo { font-size:1.1rem; display:inline-block; margin-bottom:.75rem; }
+    footer p { font-size:.72rem; color:var(--muted); letter-spacing:.06em; }
+    /* REVEAL */
+    .reveal { opacity:0; transform:translateY(24px); transition:opacity .7s ease,transform .7s ease; }
+    .reveal.on { opacity:1; transform:translateY(0); }
+    /* RESPONSIVE */
+    @media(max-width:768px){
+      header{padding:0 1.25rem;} nav{display:none;}
+      .hero{padding:0 5% 6vh;} .section{padding:3.5rem 1rem 2.5rem;}
+      .video-grid{grid-template-columns:repeat(2,1fr);}
+      .ig-grid{grid-template-columns:repeat(2,1fr);}
+    }
+    @media(max-width:480px){
+      .video-grid{grid-template-columns:1fr;}
+      .ig-grid{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <a href="#" class="logo">HIACE WAGON <span>Custom</span></a>
+  <nav>
+    <a href="#interior-wood">内装</a>
+    <a href="#seat">シート</a>
+    <a href="#storage">収納DIY</a>
+    <a href="#electrical">電装</a>
+    <a href="#audio">オーディオ</a>
+    <a href="#exterior">外装</a>
+    <a href="#wheels">足回り</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content reveal">
+    <h1>HIACE WAGON<br>Custom</h1>
+    <p>Youtube・Instagram 投稿まとめ</p>
+  </div>
+</section>
+
+<!-- CAT NAV -->
+<div class="cat-nav">
+  <div class="cat-nav-inner">
+    <button class="cat-btn active" onclick="goTo('interior-wood')">ウッドパネル・フローリング</button>
+    <button class="cat-btn" onclick="goTo('seat')">シートアレンジ</button>
+    <button class="cat-btn" onclick="goTo('bed')">ベッドキット・車中泊</button>
+    <button class="cat-btn" onclick="goTo('storage')">収納・棚DIY</button>
+    <button class="cat-btn" onclick="goTo('electrical')">電装・LED照明</button>
+    <button class="cat-btn" onclick="goTo('audio')">オーディオ・ナビ</button>
+    <button class="cat-btn" onclick="goTo('exterior')">外装エアロ・グリル</button>
+    <button class="cat-btn" onclick="goTo('wheels')">ホイール・ローダウン</button>
+    <button class="cat-btn" onclick="goTo('liftup')">リフトアップ・オフロード</button>
+    <button class="cat-btn" onclick="goTo('complete')">コンプリートカー</button>
+  </div>
+</div>
+
+<!-- ①ウッドパネル・フローリング -->
+<section class="section" id="interior-wood">
+  <div class="section-header reveal">
+    <p class="section-en">Interior / Wood Panel & Flooring</p>
+    <h2 class="section-title">ウッドパネル・フローリング</h2>
+    <p class="section-sub">無垢材・古材・木目調シート・フローリング・天井ウッド仕上げ</p>
+  </div>
+  <div class="src-tabs">
+    <button class="src-btn active" onclick="switchTab(this,'yt-wood')">
+      <svg viewBox="0 0 24 24" fill="#ff0000"><path d="M23 7s-.3-2-1.2-2.8C20.7 3 19.6 3 19 2.9 15.9 2.7 12 2.7 12 2.7s-3.9 0-7 .2C4.4 3 3.3 3 2.2 4.2 1.3 5 1 7 1 7S.7 9.1.7 11.2v2c0 2.1.3 4.2.3 4.2s.3 2 1.2 2.8c1.1 1.1 2.6 1.1 3.3 1.2C7.2 21.5 12 21.5 12 21.5s3.9 0 7-.2c.6-.1 1.7-.1 2.8-1.3.9-.8 1.2-2.8 1.2-2.8s.3-2.1.3-4.2v-2C23.3 9.1 23 7 23 7zM9.7 15.5V8.4l6.6 3.6-6.6 3.5z"/></svg>YouTube
+    </button>
+    <button class="src-btn" onclick="switchTab(this,'ig-wood')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>Instagram
+    </button>
+  </div>
+  <div id="yt-wood" class="tab-content active">
+    <div class="video-grid">
+      <div class="video-card reveal" data-id="e8RtGsOJOXc"><div class="video-thumb"><img src="https://i.ytimg.com/vi/e8RtGsOJOXc/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">【ハイエース】天井を木目調にしたら雰囲気激変した！内装カスタム</p><p class="video-channel">ハイエース内装DIY</p></div></div>
+      <div class="video-card reveal" data-id="YJ0-BLXTEhg"><div class="video-thumb"><img src="https://i.ytimg.com/vi/YJ0-BLXTEhg/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">【内装完成！】ハイエースの壁と天井のカスタムを大公開！ウッド調仕上げ</p><p class="video-channel">ハイエースカスタム</p></div></div>
+      <div class="video-card reveal" data-id="1Eueg4RIctc"><div class="video-thumb"><img src="https://i.ytimg.com/vi/1Eueg4RIctc/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">【ハイエース内装カスタム】室内をムーディーに！天井のカスタムアイテム紹介</p><p class="video-channel">flexdream公式</p></div></div>
+      <div class="video-card reveal" data-id="8WU31f_r-yc"><div class="video-thumb"><img src="https://i.ytimg.com/vi/8WU31f_r-yc/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">ハイエースのウッド調インテリアパネル 違う車になった！</p><p class="video-channel">ハイエースDIY</p></div></div>
+    </div>
+  </div>
+  <div id="ig-wood" class="tab-content">
+    <div class="ig-grid">
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエースウッドパネル</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🪵</div><div class="ig-thumb-cell">🔨</div><div class="ig-thumb-cell">✨</div><div class="ig-thumb-cell">🚐</div></div></div><div class="ig-body"><p class="ig-desc">無垢材や古材を使ったウッドパネル仕上げ。温かみある車内空間づくりのアイデアが満載。</p><p class="ig-tags">#ハイエースウッドパネル</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエースウッドパネル/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエースフローリング</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🌲</div><div class="ig-thumb-cell">📐</div><div class="ig-thumb-cell">🔩</div><div class="ig-thumb-cell">🛠</div></div></div><div class="ig-body"><p class="ig-desc">床面をフローリング材で仕上げたおしゃれな事例。材質・カラー別の参考になる投稿多数。</p><p class="ig-tags">#ハイエースフローリング</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエースフローリング/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエース木目内装</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🖤</div><div class="ig-thumb-cell">🪵</div><div class="ig-thumb-cell">🌿</div><div class="ig-thumb-cell">✨</div></div></div><div class="ig-body"><p class="ig-desc">天井・壁・床を木目で統一したトータルコーディネートの実例集。</p><p class="ig-tags">#ハイエース木目内装</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエース木目内装/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエース内装DIY</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🔨</div><div class="ig-thumb-cell">🪛</div><div class="ig-thumb-cell">📐</div><div class="ig-thumb-cell">💡</div></div></div><div class="ig-body"><p class="ig-desc">自分の手で内装を仕上げるDIYオーナーの製作過程と完成写真。</p><p class="ig-tags">#ハイエース内装DIY</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエース内装DIY/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ②シートアレンジ -->
+<section class="section" id="seat">
+  <div class="section-header reveal">
+    <p class="section-en">Seat Arrangement</p>
+    <h2 class="section-title">シートアレンジ</h2>
+    <p class="section-sub">対面ラウンジ・フルフラット・回転シート・10人乗りアレンジ</p>
+  </div>
+  <div class="src-tabs">
+    <button class="src-btn active" onclick="switchTab(this,'yt-seat')">
+      <svg viewBox="0 0 24 24" fill="#ff0000"><path d="M23 7s-.3-2-1.2-2.8C20.7 3 19.6 3 19 2.9 15.9 2.7 12 2.7 12 2.7s-3.9 0-7 .2C4.4 3 3.3 3 2.2 4.2 1.3 5 1 7 1 7S.7 9.1.7 11.2v2c0 2.1.3 4.2.3 4.2s.3 2 1.2 2.8c1.1 1.1 2.6 1.1 3.3 1.2C7.2 21.5 12 21.5 12 21.5s3.9 0 7-.2c.6-.1 1.7-.1 2.8-1.3.9-.8 1.2-2.8 1.2-2.8s.3-2.1.3-4.2v-2C23.3 9.1 23 7 23 7zM9.7 15.5V8.4l6.6 3.6-6.6 3.5z"/></svg>YouTube
+    </button>
+    <button class="src-btn" onclick="switchTab(this,'ig-seat')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>Instagram
+    </button>
+  </div>
+  <div id="yt-seat" class="tab-content active">
+    <div class="video-grid">
+      <div class="video-card reveal" data-id="_9MZch9z8nY"><div class="video-thumb"><img src="https://i.ytimg.com/vi/_9MZch9z8nY/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">車内広すぎ!! シートアレンジ自由自在なハイエースワゴンのカスタムカーが破格です！</p><p class="video-channel">ハイエースワゴン紹介</p></div></div>
+      <div class="video-card reveal" data-id="4_XqaFaLA9I"><div class="video-thumb"><img src="https://i.ytimg.com/vi/4_XqaFaLA9I/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">【ハイエースワゴンカスタム】対面ラウンジ展開シートアレンジ カスタムコンプリートIF-WB8</p><p class="video-channel">ハイエースカスタム</p></div></div>
+      <div class="video-card reveal" data-id="L32usEFQPyE"><div class="video-thumb"><img src="https://i.ytimg.com/vi/L32usEFQPyE/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">【10人乗りハイエース】ワゴンGLを街乗りでも車中泊でも万能な内装にカスタム！</p><p class="video-channel">ハイエース内装</p></div></div>
+    </div>
+  </div>
+  <div id="ig-seat" class="tab-content">
+    <div class="ig-grid">
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエースシートアレンジ</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🪑</div><div class="ig-thumb-cell">↕️</div><div class="ig-thumb-cell">🔄</div><div class="ig-thumb-cell">✅</div></div></div><div class="ig-body"><p class="ig-desc">対面シートやラウンジシートアレンジなど、用途に応じたシート配置の参考になる事例。</p><p class="ig-tags">#ハイエースシートアレンジ</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエースシートアレンジ/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエースラウンジ</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🛋</div><div class="ig-thumb-cell">☕</div><div class="ig-thumb-cell">🌿</div><div class="ig-thumb-cell">🖤</div></div></div><div class="ig-body"><p class="ig-desc">移動しながら憩える対面ラウンジ仕様。家族や仲間との時間をより豊かにするアレンジ集。</p><p class="ig-tags">#ハイエースラウンジ</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエースラウンジ/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエース対面シート</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🔄</div><div class="ig-thumb-cell">🪑</div><div class="ig-thumb-cell">👪</div><div class="ig-thumb-cell">✨</div></div></div><div class="ig-body"><p class="ig-desc">向き合って座れる対面シートの実装例。会話が弾むファミリー仕様のアレンジが多数。</p><p class="ig-tags">#ハイエース対面シート</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエース対面シート/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ③ベッドキット・車中泊 -->
+<section class="section" id="bed">
+  <div class="section-header reveal">
+    <p class="section-en">Bed Kit & Van Life</p>
+    <h2 class="section-title">ベッドキット・車中泊</h2>
+    <p class="section-sub">ベッドキット・フルフラットベッド・車中泊仕様・バンライフ</p>
+  </div>
+  <div class="src-tabs">
+    <button class="src-btn active" onclick="switchTab(this,'yt-bed')">
+      <svg viewBox="0 0 24 24" fill="#ff0000"><path d="M23 7s-.3-2-1.2-2.8C20.7 3 19.6 3 19 2.9 15.9 2.7 12 2.7 12 2.7s-3.9 0-7 .2C4.4 3 3.3 3 2.2 4.2 1.3 5 1 7 1 7S.7 9.1.7 11.2v2c0 2.1.3 4.2.3 4.2s.3 2 1.2 2.8c1.1 1.1 2.6 1.1 3.3 1.2C7.2 21.5 12 21.5 12 21.5s3.9 0 7-.2c.6-.1 1.7-.1 2.8-1.3.9-.8 1.2-2.8 1.2-2.8s.3-2.1.3-4.2v-2C23.3 9.1 23 7 23 7zM9.7 15.5V8.4l6.6 3.6-6.6 3.5z"/></svg>YouTube
+    </button>
+    <button class="src-btn" onclick="switchTab(this,'ig-bed')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>Instagram
+    </button>
+  </div>
+  <div id="yt-bed" class="tab-content active">
+    <div class="video-grid">
+      <div class="video-card reveal" data-id="UVPhxV6R1g8"><div class="video-thumb"><img src="https://i.ytimg.com/vi/UVPhxV6R1g8/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">【ハイエースワゴン愛車紹介】お子様を想うDIY車中泊仕様！ベッドキットの魅力とは</p><p class="video-channel">FLEXユーザーレポート</p></div></div>
+      <div class="video-card reveal" data-id="akQP3uRRqss"><div class="video-thumb"><img src="https://i.ytimg.com/vi/akQP3uRRqss/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">【雹害が運命の出会い!?】ハイエースワイドバンを車中泊特化でカスタムするRYOさんの技</p><p class="video-channel">FLEXユーザーレポート</p></div></div>
+      <div class="video-card reveal" data-id="9P6Xe4Wd00I"><div class="video-thumb"><img src="https://i.ytimg.com/vi/9P6Xe4Wd00I/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">ハイエース車中泊 ワイドミドルルーフ 内装がスゴイ！釣りもできるフルリメイク</p><p class="video-channel">ハイエースカスタム</p></div></div>
+      <div class="video-card reveal" data-id="HyIhrj5BzaA"><div class="video-thumb"><img src="https://i.ytimg.com/vi/HyIhrj5BzaA/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">【要注意】素人DIYの車中泊仕様ハイエースが、車検断られました。</p><p class="video-channel">自作キャンピングカー</p></div></div>
+    </div>
+  </div>
+  <div id="ig-bed" class="tab-content">
+    <div class="ig-grid">
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエースベッドキット</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🛏</div><div class="ig-thumb-cell">🪵</div><div class="ig-thumb-cell">🌙</div><div class="ig-thumb-cell">🚐</div></div></div><div class="ig-body"><p class="ig-desc">ベッドキット取り付けや自作ベッドの事例。収納付きや折りたたみ式など工夫が光る。</p><p class="ig-tags">#ハイエースベッドキット</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエースベッドキット/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエース車中泊</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">⛺</div><div class="ig-thumb-cell">🌄</div><div class="ig-thumb-cell">🌟</div><div class="ig-thumb-cell">🛌</div></div></div><div class="ig-body"><p class="ig-desc">車中泊仕様の実例。旅先の絶景と車内の様子を一緒に紹介するオーナーが多数。</p><p class="ig-tags">#ハイエース車中泊</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエース車中泊/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエースバンライフ</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🌍</div><div class="ig-thumb-cell">🛣</div><div class="ig-thumb-cell">🏖</div><div class="ig-thumb-cell">🌅</div></div></div><div class="ig-body"><p class="ig-desc">ハイエースで旅するバンライフスタイル。日本各地の絶景とともに映える車内インテリア。</p><p class="ig-tags">#ハイエースバンライフ</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエースバンライフ/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエース車中泊仕様</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🔨</div><div class="ig-thumb-cell">📐</div><div class="ig-thumb-cell">🛠</div><div class="ig-thumb-cell">🏕</div></div></div><div class="ig-body"><p class="ig-desc">一から作り上げた車中泊専用カスタムの詳細製作記録。使い勝手のリポートも参考に。</p><p class="ig-tags">#ハイエース車中泊仕様</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエース車中泊仕様/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ④収納・棚DIY -->
+<section class="section" id="storage">
+  <div class="section-header reveal">
+    <p class="section-en">Storage & Shelf DIY</p>
+    <h2 class="section-title">収納・棚DIY</h2>
+    <p class="section-sub">ラック・引き出し・工具収納・トランポ仕様・スライドレール</p>
+  </div>
+  <div class="src-tabs">
+    <button class="src-btn active" onclick="switchTab(this,'yt-storage')">
+      <svg viewBox="0 0 24 24" fill="#ff0000"><path d="M23 7s-.3-2-1.2-2.8C20.7 3 19.6 3 19 2.9 15.9 2.7 12 2.7 12 2.7s-3.9 0-7 .2C4.4 3 3.3 3 2.2 4.2 1.3 5 1 7 1 7S.7 9.1.7 11.2v2c0 2.1.3 4.2.3 4.2s.3 2 1.2 2.8c1.1 1.1 2.6 1.1 3.3 1.2C7.2 21.5 12 21.5 12 21.5s3.9 0 7-.2c.6-.1 1.7-.1 2.8-1.3.9-.8 1.2-2.8 1.2-2.8s.3-2.1.3-4.2v-2C23.3 9.1 23 7 23 7zM9.7 15.5V8.4l6.6 3.6-6.6 3.5z"/></svg>YouTube
+    </button>
+    <button class="src-btn" onclick="switchTab(this,'ig-storage')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>Instagram
+    </button>
+  </div>
+  <div id="yt-storage" class="tab-content active">
+    <div class="video-grid">
+      <div class="video-card reveal" data-id="VA3CW6NMzHU"><div class="video-thumb"><img src="https://i.ytimg.com/vi/VA3CW6NMzHU/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">ハイエース 棚作り/車中泊/仕事車/DIY/アイアンラックカスタム</p><p class="video-channel">ハイエース収納DIY</p></div></div>
+      <div class="video-card reveal" data-id="Sk7EnHmOhw8"><div class="video-thumb"><img src="https://i.ytimg.com/vi/Sk7EnHmOhw8/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">【製作費1万円】ハイエース・キャラバン系の荷室棚の作り方【トランポ DIY】</p><p class="video-channel">トランポDIY</p></div></div>
+      <div class="video-card reveal" data-id="FAoVe9isN68"><div class="video-thumb"><img src="https://i.ytimg.com/vi/FAoVe9isN68/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">ハイエースの荷室拝見！PACKOUTと遊び心満載のスライドレール棚</p><p class="video-channel">ハイエース工具収納</p></div></div>
+      <div class="video-card reveal" data-id="osMDafJQVmI"><div class="video-thumb"><img src="https://i.ytimg.com/vi/osMDafJQVmI/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">ハイエース【DIY】棚・引き出し 工具収納 手作り</p><p class="video-channel">DIY工具収納</p></div></div>
+      <div class="video-card reveal" data-id="QFAtZboDpNQ"><div class="video-thumb"><img src="https://i.ytimg.com/vi/QFAtZboDpNQ/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">【ハイエース車中泊仕様DIY】予算1万円で荷室をもっと快適お洒落にする。</p><p class="video-channel">車内1万円改造計画</p></div></div>
+    </div>
+  </div>
+  <div id="ig-storage" class="tab-content">
+    <div class="ig-grid">
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエース棚DIY</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🔨</div><div class="ig-thumb-cell">🪛</div><div class="ig-thumb-cell">📐</div><div class="ig-thumb-cell">🪵</div></div></div><div class="ig-body"><p class="ig-desc">自分の手で作った棚やラックの製作記録。材料費や工程を詳しく紹介した投稿が人気。</p><p class="ig-tags">#ハイエース棚DIY</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエース棚DIY/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエース収納カスタム</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">📦</div><div class="ig-thumb-cell">🔩</div><div class="ig-thumb-cell">🛠</div><div class="ig-thumb-cell">⚙️</div></div></div><div class="ig-body"><p class="ig-desc">工具・アウトドア用品・釣り道具など目的別の収納アレンジ事例が多数。</p><p class="ig-tags">#ハイエース収納カスタム</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエース収納カスタム/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエーストランポ</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🏍</div><div class="ig-thumb-cell">🔧</div><div class="ig-thumb-cell">📐</div><div class="ig-thumb-cell">🚐</div></div></div><div class="ig-body"><p class="ig-desc">バイクや自転車を積むトランポ仕様の荷室レイアウト。スライドレール活用事例。</p><p class="ig-tags">#ハイエーストランポ</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエーストランポ/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエース工具収納</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🔨</div><div class="ig-thumb-cell">⚙️</div><div class="ig-thumb-cell">🔩</div><div class="ig-thumb-cell">💼</div></div></div><div class="ig-body"><p class="ig-desc">職人オーナーや趣味人が作り上げた機能的な工具収納システム。</p><p class="ig-tags">#ハイエース工具収納</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエース工具収納/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑤電装・LED照明 -->
+<section class="section" id="electrical">
+  <div class="section-header reveal">
+    <p class="section-en">Electrical & LED Lighting</p>
+    <h2 class="section-title">電装・LED照明</h2>
+    <p class="section-sub">LEDルームランプ・ダウンライト・間接照明・サブバッテリー</p>
+  </div>
+  <div class="src-tabs">
+    <button class="src-btn active" onclick="switchTab(this,'yt-elec')">
+      <svg viewBox="0 0 24 24" fill="#ff0000"><path d="M23 7s-.3-2-1.2-2.8C20.7 3 19.6 3 19 2.9 15.9 2.7 12 2.7 12 2.7s-3.9 0-7 .2C4.4 3 3.3 3 2.2 4.2 1.3 5 1 7 1 7S.7 9.1.7 11.2v2c0 2.1.3 4.2.3 4.2s.3 2 1.2 2.8c1.1 1.1 2.6 1.1 3.3 1.2C7.2 21.5 12 21.5 12 21.5s3.9 0 7-.2c.6-.1 1.7-.1 2.8-1.3.9-.8 1.2-2.8 1.2-2.8s.3-2.1.3-4.2v-2C23.3 9.1 23 7 23 7zM9.7 15.5V8.4l6.6 3.6-6.6 3.5z"/></svg>YouTube
+    </button>
+    <button class="src-btn" onclick="switchTab(this,'ig-elec')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>Instagram
+    </button>
+  </div>
+  <div id="yt-elec" class="tab-content active">
+    <div class="video-grid">
+      <div class="video-card reveal" data-id="__OWLSTee2A"><div class="video-thumb"><img src="https://i.ytimg.com/vi/__OWLSTee2A/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">【ハイエース カスタム】自宅でカスタムしませんか？LEDルームランプ交換！</p><p class="video-channel">ハイエースDIY</p></div></div>
+      <div class="video-card reveal" data-id="1EztcmmzW3I"><div class="video-thumb"><img src="https://i.ytimg.com/vi/1EztcmmzW3I/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">【ハイエース】車内照明！ダウンライト取付（車中泊・釣り・作業に最適）</p><p class="video-channel">ハイエース電装カスタム</p></div></div>
+      <div class="video-card reveal" data-id="fxnRAMI-PKg"><div class="video-thumb"><img src="https://i.ytimg.com/vi/fxnRAMI-PKg/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">【自作キャンピングカー】ハイエースの天井に間接照明をDIY製作取付してみました</p><p class="video-channel">DIYキャンピングカー</p></div></div>
+      <div class="video-card reveal" data-id="V9zujAnUycQ"><div class="video-thumb"><img src="https://i.ytimg.com/vi/V9zujAnUycQ/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">7型ハイエース LEDルームランプとナンバー灯交換 車中泊でも明るい DIY</p><p class="video-channel">ハイエースLEDカスタム</p></div></div>
+    </div>
+  </div>
+  <div id="ig-elec" class="tab-content">
+    <div class="ig-grid">
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエースLED</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">💡</div><div class="ig-thumb-cell">🌟</div><div class="ig-thumb-cell">✨</div><div class="ig-thumb-cell">🔆</div></div></div><div class="ig-body"><p class="ig-desc">LEDテープやスポットライトで車内をオシャレに演出。夜の雰囲気作りに最適なアイデア集。</p><p class="ig-tags">#ハイエースLED</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエースLED/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエース間接照明</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🕯</div><div class="ig-thumb-cell">🏮</div><div class="ig-thumb-cell">🌃</div><div class="ig-thumb-cell">🌙</div></div></div><div class="ig-body"><p class="ig-desc">ランタン風ペンダントや間接照明で醸し出す、こだわりの車内ライティング事例。</p><p class="ig-tags">#ハイエース間接照明</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエース間接照明/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエース電装</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">⚡</div><div class="ig-thumb-cell">🔌</div><div class="ig-thumb-cell">🔋</div><div class="ig-thumb-cell">☀️</div></div></div><div class="ig-body"><p class="ig-desc">サブバッテリーやソーラーパネルなど電装系カスタムの詳細レポート。</p><p class="ig-tags">#ハイエース電装</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエース電装/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエース照明カスタム</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">💡</div><div class="ig-thumb-cell">🔦</div><div class="ig-thumb-cell">🌙</div><div class="ig-thumb-cell">⭐</div></div></div><div class="ig-body"><p class="ig-desc">天井ダウンライトやリモコン調光など快適照明環境を作るアイデア。</p><p class="ig-tags">#ハイエース照明カスタム</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエース照明カスタム/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑥オーディオ・ナビ -->
+<section class="section" id="audio">
+  <div class="section-header reveal">
+    <p class="section-en">Audio & Navigation</p>
+    <h2 class="section-title">オーディオ・ナビ</h2>
+    <p class="section-sub">ディスプレイオーディオ・ナビ取り付け・スピーカー・サブウーファー</p>
+  </div>
+  <div class="src-tabs">
+    <button class="src-btn active" onclick="switchTab(this,'yt-audio')">
+      <svg viewBox="0 0 24 24" fill="#ff0000"><path d="M23 7s-.3-2-1.2-2.8C20.7 3 19.6 3 19 2.9 15.9 2.7 12 2.7 12 2.7s-3.9 0-7 .2C4.4 3 3.3 3 2.2 4.2 1.3 5 1 7 1 7S.7 9.1.7 11.2v2c0 2.1.3 4.2.3 4.2s.3 2 1.2 2.8c1.1 1.1 2.6 1.1 3.3 1.2C7.2 21.5 12 21.5 12 21.5s3.9 0 7-.2c.6-.1 1.7-.1 2.8-1.3.9-.8 1.2-2.8 1.2-2.8s.3-2.1.3-4.2v-2C23.3 9.1 23 7 23 7zM9.7 15.5V8.4l6.6 3.6-6.6 3.5z"/></svg>YouTube
+    </button>
+    <button class="src-btn" onclick="switchTab(this,'ig-audio')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>Instagram
+    </button>
+  </div>
+  <div id="yt-audio" class="tab-content active">
+    <div class="video-grid">
+      <div class="video-card reveal" data-id="Auc6T_CkEAI"><div class="video-thumb"><img src="https://i.ytimg.com/vi/Auc6T_CkEAI/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">【DIY】ハイエースキャンピングカーに純正激安オーディオ取り付けてみた！</p><p class="video-channel">DIYオーディオ</p></div></div>
+      <div class="video-card reveal" data-id="5NUaWWefO_g"><div class="video-thumb"><img src="https://i.ytimg.com/vi/5NUaWWefO_g/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">【8型ハイエース】アルパイン DAF11Z DIYで取り付け完全版！自分でできるかも</p><p class="video-channel">8型ハイエース</p></div></div>
+      <div class="video-card reveal" data-id="zKzSSn08e7E"><div class="video-thumb"><img src="https://i.ytimg.com/vi/zKzSSn08e7E/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">アルパインフローティングビッグDA付けたら最強すぎた！高価なカーナビはもう買わない</p><p class="video-channel">ハイエースオーディオ</p></div></div>
+    </div>
+  </div>
+  <div id="ig-audio" class="tab-content">
+    <div class="ig-grid">
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエースオーディオ</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🎵</div><div class="ig-thumb-cell">🔊</div><div class="ig-thumb-cell">🎶</div><div class="ig-thumb-cell">🚐</div></div></div><div class="ig-body"><p class="ig-desc">アルパイン・ケンウッドなど人気ブランドの搭載事例。音質や操作性のレビューが参考に。</p><p class="ig-tags">#ハイエースオーディオ</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエースオーディオ/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエースナビ</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">📺</div><div class="ig-thumb-cell">🗺</div><div class="ig-thumb-cell">📍</div><div class="ig-thumb-cell">🔧</div></div></div><div class="ig-body"><p class="ig-desc">フローティングナビやディスプレイオーディオの取り付け事例。DIY手順も公開。</p><p class="ig-tags">#ハイエースナビ</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエースナビ/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエースカーオーディオ</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🔊</div><div class="ig-thumb-cell">🎸</div><div class="ig-thumb-cell">🎵</div><div class="ig-thumb-cell">🔌</div></div></div><div class="ig-body"><p class="ig-desc">フロントスピーカー交換やサブウーファー追加など、本格的なオーディオカスタム。</p><p class="ig-tags">#ハイエースカーオーディオ</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエースカーオーディオ/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑦外装エアロ・グリル -->
+<section class="section" id="exterior">
+  <div class="section-header reveal">
+    <p class="section-en">Exterior Aero & Grille</p>
+    <h2 class="section-title">外装エアロ・グリル</h2>
+    <p class="section-sub">フロントリップ・バンパー・グリル交換・リアスポイラー・車検対応エアロ</p>
+  </div>
+  <div class="src-tabs">
+    <button class="src-btn active" onclick="switchTab(this,'yt-ext')">
+      <svg viewBox="0 0 24 24" fill="#ff0000"><path d="M23 7s-.3-2-1.2-2.8C20.7 3 19.6 3 19 2.9 15.9 2.7 12 2.7 12 2.7s-3.9 0-7 .2C4.4 3 3.3 3 2.2 4.2 1.3 5 1 7 1 7S.7 9.1.7 11.2v2c0 2.1.3 4.2.3 4.2s.3 2 1.2 2.8c1.1 1.1 2.6 1.1 3.3 1.2C7.2 21.5 12 21.5 12 21.5s3.9 0 7-.2c.6-.1 1.7-.1 2.8-1.3.9-.8 1.2-2.8 1.2-2.8s.3-2.1.3-4.2v-2C23.3 9.1 23 7 23 7zM9.7 15.5V8.4l6.6 3.6-6.6 3.5z"/></svg>YouTube
+    </button>
+    <button class="src-btn" onclick="switchTab(this,'ig-ext')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>Instagram
+    </button>
+  </div>
+  <div id="yt-ext" class="tab-content active">
+    <div class="video-grid">
+      <div class="video-card reveal" data-id="QMKhinpZaQA"><div class="video-thumb"><img src="https://i.ytimg.com/vi/QMKhinpZaQA/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">【外装カスタムは危険⁉︎】ハイエースにエアロパーツを付けるメリットとデメリット・車検の注意点</p><p class="video-channel">ハイエース外装解説</p></div></div>
+      <div class="video-card reveal" data-id="QBvRR3fJer4"><div class="video-thumb"><img src="https://i.ytimg.com/vi/QBvRR3fJer4/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">【ハイエース】大人気エアロ！リアバンパーver1取り付け方法！</p><p class="video-channel">ハイエースエアロ</p></div></div>
+      <div class="video-card reveal" data-id="m4tfZp5Rdeo"><div class="video-thumb"><img src="https://i.ytimg.com/vi/m4tfZp5Rdeo/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">【ハイエース】グリル・ロアーパネルの交換手順</p><p class="video-channel">ハイエースDIY</p></div></div>
+      <div class="video-card reveal" data-id="v8CKU7kFpl0"><div class="video-thumb"><img src="https://i.ytimg.com/vi/v8CKU7kFpl0/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">【ハイエースカスタム/フロントグリル交換】簡単カスタム フロントグリル交換した</p><p class="video-channel">フロントグリルDIY</p></div></div>
+    </div>
+  </div>
+  <div id="ig-ext" class="tab-content">
+    <div class="ig-grid">
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエースエアロ</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🔲</div><div class="ig-thumb-cell">🏁</div><div class="ig-thumb-cell">💨</div><div class="ig-thumb-cell">⚡</div></div></div><div class="ig-body"><p class="ig-desc">フロントリップ・サイドステップ・リアアンダースポイラーなど部位別エアロの装着例。</p><p class="ig-tags">#ハイエースエアロ</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエースエアロ/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエースグリル</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🔲</div><div class="ig-thumb-cell">⚙️</div><div class="ig-thumb-cell">🖤</div><div class="ig-thumb-cell">🏆</div></div></div><div class="ig-body"><p class="ig-desc">フロントグリル交換でイメージが激変。メッシュ・クロームメッキなど多彩なデザイン。</p><p class="ig-tags">#ハイエースグリル</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエースグリル/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエースバンパー</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🚐</div><div class="ig-thumb-cell">💪</div><div class="ig-thumb-cell">🔧</div><div class="ig-thumb-cell">✨</div></div></div><div class="ig-body"><p class="ig-desc">リア・フロントバンパー交換の実施例。ガード系・スポーツ系など用途別に掲載。</p><p class="ig-tags">#ハイエースバンパー</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエースバンパー/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエース外装カスタム</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🚐</div><div class="ig-thumb-cell">🎨</div><div class="ig-thumb-cell">🖤</div><div class="ig-thumb-cell">🏅</div></div></div><div class="ig-body"><p class="ig-desc">エアロ・グリル・バンパーをトータルでコーディネートした外装フルカスタム事例。</p><p class="ig-tags">#ハイエース外装カスタム</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエース外装カスタム/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑧ホイール・ローダウン -->
+<section class="section" id="wheels">
+  <div class="section-header reveal">
+    <p class="section-en">Wheels & Lowdown</p>
+    <h2 class="section-title">ホイール・ローダウン</h2>
+    <p class="section-sub">社外ホイール・ローダウン・ハイドロ・サスペンション</p>
+  </div>
+  <div class="src-tabs">
+    <button class="src-btn active" onclick="switchTab(this,'yt-wheels')">
+      <svg viewBox="0 0 24 24" fill="#ff0000"><path d="M23 7s-.3-2-1.2-2.8C20.7 3 19.6 3 19 2.9 15.9 2.7 12 2.7 12 2.7s-3.9 0-7 .2C4.4 3 3.3 3 2.2 4.2 1.3 5 1 7 1 7S.7 9.1.7 11.2v2c0 2.1.3 4.2.3 4.2s.3 2 1.2 2.8c1.1 1.1 2.6 1.1 3.3 1.2C7.2 21.5 12 21.5 12 21.5s3.9 0 7-.2c.6-.1 1.7-.1 2.8-1.3.9-.8 1.2-2.8 1.2-2.8s.3-2.1.3-4.2v-2C23.3 9.1 23 7 23 7zM9.7 15.5V8.4l6.6 3.6-6.6 3.5z"/></svg>YouTube
+    </button>
+    <button class="src-btn" onclick="switchTab(this,'ig-wheels')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>Instagram
+    </button>
+  </div>
+  <div id="yt-wheels" class="tab-content active">
+    <div class="video-grid">
+      <div class="video-card reveal" data-id="8rgPMduFKFk"><div class="video-thumb"><img src="https://i.ytimg.com/vi/8rgPMduFKFk/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">カスタム盛り沢山のワゴン！4WD 1インチローダウン！</p><p class="video-channel">ハイエースカスタム</p></div></div>
+      <div class="video-card reveal" data-id="aXeichgKgQs"><div class="video-thumb"><img src="https://i.ytimg.com/vi/aXeichgKgQs/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">ハイエースVスーパーGL 社外リップ・ESSEX17インチAW・ローダウン！</p><p class="video-channel">4型ハイエース紹介</p></div></div>
+      <div class="video-card reveal" data-id="-CX27gaUE_M"><div class="video-thumb"><img src="https://i.ytimg.com/vi/-CX27gaUE_M/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">【ハイエース歴10年】ハイドロを搭載した着地仕様のカスタム！10人乗りワゴンを家族仕様に</p><p class="video-channel">HIACEr's CUSTOM VOICE</p></div></div>
+    </div>
+  </div>
+  <div id="ig-wheels" class="tab-content">
+    <div class="ig-grid">
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエースホイール</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">⚙️</div><div class="ig-thumb-cell">🖤</div><div class="ig-thumb-cell">🔲</div><div class="ig-thumb-cell">✨</div></div></div><div class="ig-body"><p class="ig-desc">WORKやRAYSなど人気ブランドの装着例。サイズ・カラー別の比較も参考になる。</p><p class="ig-tags">#ハイエースホイール</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエースホイール/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエースローダウン</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">⬇️</div><div class="ig-thumb-cell">🚐</div><div class="ig-thumb-cell">🔧</div><div class="ig-thumb-cell">💨</div></div></div><div class="ig-body"><p class="ig-desc">1〜3インチのローダウン事例。スタイリッシュな車高で個性を出しているオーナー多数。</p><p class="ig-tags">#ハイエースローダウン</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエースローダウン/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエース足回り</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🔩</div><div class="ig-thumb-cell">🛞</div><div class="ig-thumb-cell">📐</div><div class="ig-thumb-cell">🏎</div></div></div><div class="ig-body"><p class="ig-desc">サスペンション交換やアライメント調整など、足回りカスタムの実施例とレビュー。</p><p class="ig-tags">#ハイエース足回り</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエース足回り/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑨リフトアップ・オフロード -->
+<section class="section" id="liftup">
+  <div class="section-header reveal">
+    <p class="section-en">Lift-up & Off-road</p>
+    <h2 class="section-title">リフトアップ・オフロード</h2>
+    <p class="section-sub">リフトアップ・オフロードタイヤ・4WDカスタム・アゲ系スタイル</p>
+  </div>
+  <div class="src-tabs">
+    <button class="src-btn active" onclick="switchTab(this,'yt-liftup')">
+      <svg viewBox="0 0 24 24" fill="#ff0000"><path d="M23 7s-.3-2-1.2-2.8C20.7 3 19.6 3 19 2.9 15.9 2.7 12 2.7 12 2.7s-3.9 0-7 .2C4.4 3 3.3 3 2.2 4.2 1.3 5 1 7 1 7S.7 9.1.7 11.2v2c0 2.1.3 4.2.3 4.2s.3 2 1.2 2.8c1.1 1.1 2.6 1.1 3.3 1.2C7.2 21.5 12 21.5 12 21.5s3.9 0 7-.2c.6-.1 1.7-.1 2.8-1.3.9-.8 1.2-2.8 1.2-2.8s.3-2.1.3-4.2v-2C23.3 9.1 23 7 23 7zM9.7 15.5V8.4l6.6 3.6-6.6 3.5z"/></svg>YouTube
+    </button>
+    <button class="src-btn" onclick="switchTab(this,'ig-liftup')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>Instagram
+    </button>
+  </div>
+  <div id="yt-liftup" class="tab-content active">
+    <div class="video-grid">
+      <div class="video-card reveal" data-id="4hCWMh-PLEQ"><div class="video-thumb"><img src="https://i.ytimg.com/vi/4hCWMh-PLEQ/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">車検対応!! オフロードタイヤ&ホイール TOYOTIRE OPENCOUNTRY R/T × RAYS TEAM DAYTONA M9</p><p class="video-channel">ハイエースオフロード</p></div></div>
+      <div class="video-card reveal" data-id="F7HxWvh2NjY"><div class="video-thumb"><img src="https://i.ytimg.com/vi/F7HxWvh2NjY/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">FLEX人気のBlackEdition×オフロードパッケージ！ディーゼル4WD 外装カスタムこだわり</p><p class="video-channel">6型ハイエース</p></div></div>
+    </div>
+  </div>
+  <div id="ig-liftup" class="tab-content">
+    <div class="ig-grid">
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエースリフトアップ</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">⬆️</div><div class="ig-thumb-cell">🚐</div><div class="ig-thumb-cell">🌲</div><div class="ig-thumb-cell">🏔</div></div></div><div class="ig-body"><p class="ig-desc">2〜3インチのリフトアップでオフロード感満点の外観に。悪路走破性も向上。</p><p class="ig-tags">#ハイエースリフトアップ</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエースリフトアップ/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエースオフロード</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🌲</div><div class="ig-thumb-cell">🔥</div><div class="ig-thumb-cell">🏕</div><div class="ig-thumb-cell">⛰</div></div></div><div class="ig-body"><p class="ig-desc">オフロードタイヤ装着のワイルドなスタイル。アウトドアシーンと相性抜群の仕様。</p><p class="ig-tags">#ハイエースオフロード</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエースオフロード/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエースアゲ系</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">⬆️</div><div class="ig-thumb-cell">🛞</div><div class="ig-thumb-cell">🌿</div><div class="ig-thumb-cell">🏞</div></div></div><div class="ig-body"><p class="ig-desc">車高を上げてアウトドアテイストを強調したアゲ系カスタムの人気事例集。</p><p class="ig-tags">#ハイエースアゲ系</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエースアゲ系/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエース4WD</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">4️⃣</div><div class="ig-thumb-cell">🔤</div><div class="ig-thumb-cell">⬆️</div><div class="ig-thumb-cell">🏔</div></div></div><div class="ig-body"><p class="ig-desc">4WDならではのカスタム事例。雪道や悪路での走行シーンも豊富に掲載。</p><p class="ig-tags">#ハイエース4WD</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエース4WD/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑩コンプリートカー -->
+<section class="section" id="complete">
+  <div class="section-header reveal">
+    <p class="section-en">Complete Car Custom</p>
+    <h2 class="section-title">コンプリートカー</h2>
+    <p class="section-sub">ショップ施工・内外装フルカスタム・カスタム総集編</p>
+  </div>
+  <div class="src-tabs">
+    <button class="src-btn active" onclick="switchTab(this,'yt-comp')">
+      <svg viewBox="0 0 24 24" fill="#ff0000"><path d="M23 7s-.3-2-1.2-2.8C20.7 3 19.6 3 19 2.9 15.9 2.7 12 2.7 12 2.7s-3.9 0-7 .2C4.4 3 3.3 3 2.2 4.2 1.3 5 1 7 1 7S.7 9.1.7 11.2v2c0 2.1.3 4.2.3 4.2s.3 2 1.2 2.8c1.1 1.1 2.6 1.1 3.3 1.2C7.2 21.5 12 21.5 12 21.5s3.9 0 7-.2c.6-.1 1.7-.1 2.8-1.3.9-.8 1.2-2.8 1.2-2.8s.3-2.1.3-4.2v-2C23.3 9.1 23 7 23 7zM9.7 15.5V8.4l6.6 3.6-6.6 3.5z"/></svg>YouTube
+    </button>
+    <button class="src-btn" onclick="switchTab(this,'ig-comp')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>Instagram
+    </button>
+  </div>
+  <div id="yt-comp" class="tab-content active">
+    <div class="video-grid">
+      <div class="video-card reveal" data-id="kT-HVbPbJBA"><div class="video-thumb"><img src="https://i.ytimg.com/vi/kT-HVbPbJBA/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">ハイエース イチオシカスタム総集編！内装紹介 ベストカスタム ダークプライム2</p><p class="video-channel">ハイエース専門チャンネル</p></div></div>
+      <div class="video-card reveal" data-id="9MQdBTJq3a4"><div class="video-thumb"><img src="https://i.ytimg.com/vi/9MQdBTJq3a4/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">【内装カスタム】14台のハイエースのおすすめを一挙に紹介！こだわりカスタム特集</p><p class="video-channel">ハイエース内装カスタム</p></div></div>
+      <div class="video-card reveal" data-id="7F_hZJcaTGU"><div class="video-thumb"><img src="https://i.ytimg.com/vi/7F_hZJcaTGU/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">【必見】ハイエースカスタムショップのプロが教えるコンプリートカー！キャンプ・車中泊にも</p><p class="video-channel">カスタムショップ解説</p></div></div>
+      <div class="video-card reveal" data-id="JhabORhBKhM"><div class="video-thumb"><img src="https://i.ytimg.com/vi/JhabORhBKhM/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">【カスタム5選】イベントで見つけたハイエースオーナーのこだわりを大公開！</p><p class="video-channel">ハイエースイベント</p></div></div>
+      <div class="video-card reveal" data-id="frhIWzWecFs"><div class="video-thumb"><img src="https://i.ytimg.com/vi/frhIWzWecFs/hqdefault.jpg" loading="lazy"/><div class="play-overlay"><div class="play-circle"></div></div><span class="yt-badge">YouTube</span></div><div class="video-info"><p class="video-title">【コラボ5選！】ハイエースに乗るYouTuberの愛車紹介！釣り・キャンプ・サーフィン</p><p class="video-channel">ハイエースコラボ企画</p></div></div>
+    </div>
+  </div>
+  <div id="ig-comp" class="tab-content">
+    <div class="ig-grid">
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエースフルカスタム</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🎨</div><div class="ig-thumb-cell">🖌</div><div class="ig-thumb-cell">🏅</div><div class="ig-thumb-cell">🚐</div></div></div><div class="ig-body"><p class="ig-desc">外装・内装・足回りをトータルコーディネートしたハイカスタム車両の完成例。</p><p class="ig-tags">#ハイエースフルカスタム</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエースフルカスタム/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエースコンプリート</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🏆</div><div class="ig-thumb-cell">✨</div><div class="ig-thumb-cell">🚐</div><div class="ig-thumb-cell">🔥</div></div></div><div class="ig-body"><p class="ig-desc">ショップ施工によるコンプリートカー事例。ハイクオリティな仕上がりに注目。</p><p class="ig-tags">#ハイエースコンプリート</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエースコンプリート/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエースカスタム</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🚐</div><div class="ig-thumb-cell">⚙️</div><div class="ig-thumb-cell">🔧</div><div class="ig-thumb-cell">💪</div></div></div><div class="ig-body"><p class="ig-desc">ハイエースカスタムの総合ハッシュタグ。様々なスタイルの事例が集まる国内最大級のタグ。</p><p class="ig-tags">#ハイエースカスタム</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエースカスタム/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+      <div class="ig-card reveal"><div class="ig-top"><div class="ig-icon">📷</div><div class="ig-top-text"><p class="ig-tag-name">#ハイエースカスタムカー</p><p class="ig-count">投稿多数</p></div></div><div class="ig-thumb"><div class="ig-thumb-grid"><div class="ig-thumb-cell">🔥</div><div class="ig-thumb-cell">🏁</div><div class="ig-thumb-cell">🎨</div><div class="ig-thumb-cell">🚀</div></div></div><div class="ig-body"><p class="ig-desc">完成度の高いカスタムカーのショーケース的なハッシュタグ。プロ施工の参考に。</p><p class="ig-tags">#ハイエースカスタムカー</p></div><a class="ig-link" href="https://www.instagram.com/explore/tags/ハイエースカスタムカー/" target="_blank" rel="noopener">Instagramで見る →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="logo">HIACE WAGON <span>Custom</span></a>
+  <p>YouTube・Instagram 投稿まとめサイト</p>
+  <p style="margin-top:.5rem;">© 2025 HIACE WAGON Custom. All rights reserved.</p>
+</footer>
+
+<!-- MODAL -->
+<div class="modal" id="modal" onclick="closeModal(event)">
+  <div class="modal-wrap">
+    <button class="modal-close" onclick="closeModalBtn()">✕</button>
+    <iframe id="modal-iframe" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+  </div>
+</div>
+
+<script>
+  const SECTIONS = ['interior-wood','seat','bed','storage','electrical','audio','exterior','wheels','liftup','complete'];
+  const catBtns = document.querySelectorAll('.cat-btn');
+
+  function goTo(id) {
+    document.getElementById(id).scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  window.addEventListener('scroll', () => {
+    let cur = '';
+    SECTIONS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && window.scrollY >= el.offsetTop - 160) cur = id;
+    });
+    catBtns.forEach((btn, i) => btn.classList.toggle('active', SECTIONS[i] === cur));
+  }, { passive:true });
+
+  function switchTab(btn, targetId) {
+    const sec = btn.closest('.section');
+    sec.querySelectorAll('.src-btn').forEach(b => b.classList.remove('active'));
+    sec.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(targetId).classList.add('active');
+  }
+
+  document.querySelectorAll('.video-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.getElementById('modal-iframe').src =
+        'https://www.youtube.com/embed/' + card.dataset.id + '?autoplay=1&rel=0';
+      document.getElementById('modal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    });
+  });
+
+  function closeModal(e) { if (e.target === document.getElementById('modal')) closeModalBtn(); }
+  function closeModalBtn() {
+    document.getElementById('modal').classList.remove('open');
+    document.getElementById('modal-iframe').src = '';
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalBtn(); });
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('on'); });
+  }, { threshold:.08 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
